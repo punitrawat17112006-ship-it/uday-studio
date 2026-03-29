@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>UDAY STUDIO | Luxury Cinematography</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,8 +24,16 @@
     <style>
         html.lenis, html.lenis body { height: auto; }
         .lenis.lenis-smooth { scroll-behavior: auto !important; }
-        body { background-color: #0a0a0a; color: #ffffff; overflow-x: hidden; cursor: none; } /* Hide default cursor */
+        body { background-color: #0a0a0a; color: #ffffff; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
         
+        /* Mobile Canvas Fix */
+        #hero-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+        }
+
         /* Subtle Film Grain Overlay */
         .grain {
             position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
@@ -38,27 +46,21 @@
             10% { transform: translate(-5%, -10%); }
             30% { transform: translate(-10%, 5%); }
             50% { transform: translate(-15%, -5%); }
-            70% { transform: translate(5%, 10%); }
-            90% { transform: translate(-5%, 5%); }
         }
 
-        /* Custom Cursor */
+        #preloader { position: fixed; inset: 0; z-index: 100; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .loader-bar { width: 150px; height: 1px; background: rgba(212, 175, 55, 0.2); margin-top: 20px; position: relative; }
+        #loader-progress { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #D4AF37; transition: width 0.2s ease-out; }
+
+        .reveal-mask { clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%); transform: translateX(-30px); opacity: 0; }
+        
+        /* Desktop Cursor - Hidden on Touch Devices */
         #cursor {
             position: fixed; width: 10px; height: 10px; background: #D4AF37;
             border-radius: 50%; pointer-events: none; z-index: 1000;
             transition: transform 0.1s ease-out; mix-blend-mode: difference;
         }
-
-        .glass-nav {
-            background: rgba(10, 10, 10, 0.6); backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        #preloader { position: fixed; inset: 0; z-index: 100; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .loader-bar { width: 150px; height: 1px; background: rgba(212, 175, 55, 0.2); margin-top: 20px; position: relative; }
-        #loader-progress { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #D4AF37; }
-
-        .reveal-mask { clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%); transform: translateX(-30px); opacity: 0; }
+        @media (hover: none) and (pointer: coarse) { #cursor { display: none; } }
     </style>
 </head>
 <body class="antialiased selection:bg-gold selection:text-dark">
@@ -71,17 +73,17 @@
         <div class="loader-bar"><div id="loader-progress"></div></div>
     </div>
 
-    <nav class="glass-nav fixed w-full z-50 top-0 left-0">
+    <nav class="fixed w-full z-50 top-0 left-0 bg-dark/60 backdrop-blur-md border-b border-white/5">
         <div class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
             <div class="text-xl tracking-[0.3em] font-serif font-semibold">UDAY STUDIO</div>
             <div class="hidden md:flex gap-10 text-[10px] tracking-[0.4em] uppercase text-gray-400">
-                <a href="#about" class="nav-link hover:text-gold transition-colors">The Essence</a>
-                <a href="#contact" class="nav-link hover:text-gold transition-colors">Inquiries</a>
+                <a href="#about" class="hover:text-gold transition-colors">The Essence</a>
+                <a href="#contact" class="hover:text-gold transition-colors">Inquiries</a>
             </div>
         </div>
     </nav>
 
-    <section id="hero" class="relative w-full h-screen bg-dark">
+    <section id="hero" class="relative w-full h-[400vh] bg-dark">
         <div id="canvas-container" class="sticky top-0 left-0 w-full h-screen overflow-hidden">
             <canvas id="hero-canvas"></canvas>
         </div>
@@ -113,7 +115,7 @@
     <footer class="bg-dark py-12 px-8 border-t border-white/5 relative z-20">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] tracking-[0.3em] text-gray-600 uppercase">
             <div>&copy; 2026 UDAY STUDIO.</div>
-            <div class="font-medium">Designed by <span class="text-gray-400">VERONDESIGN</span></div>
+            <div class="font-medium">Designed by <span class="text-gray-400">VERON DESIGN</span></div>
         </div>
     </footer>
 
@@ -122,42 +124,47 @@
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
 
     <script>
-        // Cursor Logic
+        // 1. Cursor Logic
         const cursor = document.getElementById('cursor');
-        window.addEventListener('mousemove', (e) => {
-            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
-        });
+        if (window.matchMedia("(pointer: fine)").matches) {
+            window.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            });
+        }
 
-        const enquireBtn = document.getElementById('enquire-btn');
-        enquireBtn.addEventListener('mouseenter', () => {
-            gsap.to(cursor, { scale: 8, backgroundColor: "transparent", border: "1px solid #D4AF37", mixBlendMode: "normal" });
+        // 2. Lenis Setup (Optimized for Mobile)
+        const lenis = new Lenis({
+            lerp: 0.1,
+            smoothWheel: true,
+            touchMultiplier: 1.5
         });
-        enquireBtn.addEventListener('mouseleave', () => {
-            gsap.to(cursor, { scale: 1, backgroundColor: "#D4AF37", border: "none", mixBlendMode: "difference" });
-        });
-
-        // Lenis & ScrollTrigger
-        const lenis = new Lenis();
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((time) => { lenis.raf(time * 1000); });
         gsap.registerPlugin(ScrollTrigger);
 
-        // Canvas Setup
+        // 3. Canvas & Sequence Setup (Matched to LOWERCASE 'frames')
         const canvas = document.getElementById("hero-canvas");
         const ctx = canvas.getContext("2d");
         const frameCount = 80;
         const images = [];
         const animState = { frame: 0 };
+        
+        // Ensure this matches your folder name perfectly (lowercase 'frames')
         const currentFrame = index => `./frames/Bride_in_slow_202603291438_${index.toString().padStart(3, '0')}.jpg`;
 
         function render() {
             const img = images[animState.frame];
-            if (!img) return;
-            const cw = window.innerWidth, ch = window.innerHeight;
-            const ir = img.width / img.height, cr = cw / ch;
+            if (!img || !img.complete) return;
+            
+            const cw = window.innerWidth;
+            const ch = window.innerHeight;
+            const ir = img.width / img.height;
+            const cr = cw / ch;
+
             let dW, dH, x, y;
             if (cr > ir) { dW = cw; dH = cw / ir; x = 0; y = (ch - dH) / 2; }
             else { dW = ch * ir; dH = ch; x = (cw - dW) / 2; y = 0; }
+
             ctx.clearRect(0, 0, cw, ch);
             ctx.drawImage(img, x, y, dW, dH);
         }
@@ -170,29 +177,49 @@
             render();
         }
 
-        // Image Preloading
-        let loaded = 0;
+        // 4. Preloading Logic
+        let loadedCount = 0;
         for (let i = 0; i < frameCount; i++) {
             const img = new Image();
             img.onload = () => {
-                loaded++;
-                document.getElementById("loader-progress").style.width = (loaded / frameCount * 100) + "%";
-                if (loaded === frameCount) init();
+                loadedCount++;
+                const progress = (loadedCount / frameCount) * 100;
+                document.getElementById("loader-progress").style.width = progress + "%";
+                if (loadedCount === frameCount) startApp();
+            };
+            img.onerror = () => {
+                console.error("Failed to load image at:", img.src);
+                loadedCount++; // Skip failed images so preloader doesn't get stuck
+                if (loadedCount === frameCount) startApp();
             };
             img.src = currentFrame(i);
             images.push(img);
         }
 
-        function init() {
-            gsap.to("#preloader", { opacity: 0, duration: 1, onComplete: () => {
-                document.getElementById("preloader").style.display = "none";
-            }});
+        function startApp() {
+            gsap.to("#preloader", { 
+                opacity: 0, 
+                duration: 1, 
+                delay: 0.5,
+                onComplete: () => {
+                    document.getElementById("preloader").style.display = "none";
+                    initAnimations();
+                }
+            });
+        }
 
+        function initAnimations() {
             resize();
             window.addEventListener("resize", resize);
 
+            // Hero Animation
             const heroTl = gsap.timeline({
-                scrollTrigger: { trigger: "#hero", start: "top top", end: "+=350%", scrub: 1, pin: true }
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.2
+                }
             });
 
             heroTl.to(animState, {
@@ -202,13 +229,18 @@
                 onUpdate: render
             });
 
-            heroTl.to("#canvas-container", { opacity: 0, scale: 1.05, duration: 0.5 }, "-=0.5");
+            // Fade out canvas at the end of scroll
+            heroTl.to("#canvas-container", { opacity: 0, scale: 1.1, duration: 0.5 });
 
-            // About Us Side Reveal
+            // About Us Reveal
             gsap.to(".reveal-mask", {
-                scrollTrigger: { trigger: "#about", start: "top 60%" },
+                scrollTrigger: { trigger: "#about", start: "top 70%" },
                 clipPath: "polygon(0 0, 100% 0, 100% 100%, 0% 100%)",
-                x: 0, opacity: 1, duration: 1.8, stagger: 0.2, ease: "power4.out"
+                x: 0, 
+                opacity: 1, 
+                duration: 1.5, 
+                stagger: 0.2, 
+                ease: "power3.out"
             });
         }
     </script>

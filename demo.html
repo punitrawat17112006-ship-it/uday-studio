@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UDAY STUDIO | Luxury Cinematography</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: { gold: '#D4AF37', dark: '#0a0a0a' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        body { background-color: #0a0a0a; color: #ffffff; overflow-x: hidden; cursor: none; } /* Hide default cursor */
+        
+        /* Subtle Film Grain Overlay */
+        .grain {
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Grain_Texture.png');
+            opacity: 0.04; pointer-events: none; z-index: 99;
+            animation: grain 8s steps(10) infinite;
+        }
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -10%); }
+            30% { transform: translate(-10%, 5%); }
+            50% { transform: translate(-15%, -5%); }
+            70% { transform: translate(5%, 10%); }
+            90% { transform: translate(-5%, 5%); }
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed; width: 10px; height: 10px; background: #D4AF37;
+            border-radius: 50%; pointer-events: none; z-index: 1000;
+            transition: transform 0.1s ease-out; mix-blend-mode: difference;
+        }
+
+        .glass-nav {
+            background: rgba(10, 10, 10, 0.6); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #preloader { position: fixed; inset: 0; z-index: 100; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .loader-bar { width: 150px; height: 1px; background: rgba(212, 175, 55, 0.2); margin-top: 20px; position: relative; }
+        #loader-progress { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #D4AF37; }
+
+        .reveal-mask { clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%); transform: translateX(-30px); opacity: 0; }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-dark">
+
+    <div class="grain"></div>
+    <div id="cursor"></div>
+
+    <div id="preloader">
+        <div class="font-serif italic text-gold tracking-widest text-lg">UDAY STUDIO</div>
+        <div class="loader-bar"><div id="loader-progress"></div></div>
+    </div>
+
+    <nav class="glass-nav fixed w-full z-50 top-0 left-0">
+        <div class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
+            <div class="text-xl tracking-[0.3em] font-serif font-semibold">UDAY STUDIO</div>
+            <div class="hidden md:flex gap-10 text-[10px] tracking-[0.4em] uppercase text-gray-400">
+                <a href="#about" class="nav-link hover:text-gold transition-colors">The Essence</a>
+                <a href="#contact" class="nav-link hover:text-gold transition-colors">Inquiries</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="hero" class="relative w-full h-screen bg-dark">
+        <div id="canvas-container" class="sticky top-0 left-0 w-full h-screen overflow-hidden">
+            <canvas id="hero-canvas"></canvas>
+        </div>
+    </section>
+
+    <section id="about" class="relative z-20 bg-white text-dark py-48 px-8">
+        <div class="max-w-5xl mx-auto flex flex-col items-start text-left">
+            <p class="reveal-mask text-[10px] tracking-[0.5em] uppercase mb-12 text-gray-400 font-medium">The Vision</p>
+            <h2 class="reveal-mask text-5xl md:text-8xl font-serif leading-[1.1] mb-12">
+                We capture the <br> <span class="italic text-gold">soul</span> of your story.
+            </h2>
+            <div class="reveal-mask h-px w-32 bg-gold/40 mb-12"></div>
+            <p class="reveal-mask text-lg md:text-2xl font-sans font-light text-gray-500 leading-relaxed max-w-2xl">
+                Every frame is a heartbeat. Our cinematography blends documentary honesty with fashion-forward elegance to immortalize your most sacred moments.
+            </p>
+        </div>
+    </section>
+
+    <section id="contact" class="relative z-20 bg-dark py-40 px-6">
+        <div class="max-w-3xl mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-serif mb-16 tracking-tight">Begin your journey with us.</h2>
+            <a href="#" id="enquire-btn" class="group relative inline-block px-12 py-5 border border-gold/40 text-gold overflow-hidden">
+                <span class="relative z-10 text-xs tracking-[0.3em] uppercase">Enquire Now</span>
+                <div class="absolute inset-0 bg-gold translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+            </a>
+        </div>
+    </section>
+
+    <footer class="bg-dark py-12 px-8 border-t border-white/5 relative z-20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] tracking-[0.3em] text-gray-600 uppercase">
+            <div>&copy; 2026 UDAY STUDIO.</div>
+            <div class="font-medium">Designed by <span class="text-gray-400">VERONDESIGN</span></div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <script>
+        // Cursor Logic
+        const cursor = document.getElementById('cursor');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        const enquireBtn = document.getElementById('enquire-btn');
+        enquireBtn.addEventListener('mouseenter', () => {
+            gsap.to(cursor, { scale: 8, backgroundColor: "transparent", border: "1px solid #D4AF37", mixBlendMode: "normal" });
+        });
+        enquireBtn.addEventListener('mouseleave', () => {
+            gsap.to(cursor, { scale: 1, backgroundColor: "#D4AF37", border: "none", mixBlendMode: "difference" });
+        });
+
+        // Lenis & ScrollTrigger
+        const lenis = new Lenis();
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Canvas Setup
+        const canvas = document.getElementById("hero-canvas");
+        const ctx = canvas.getContext("2d");
+        const frameCount = 80;
+        const images = [];
+        const animState = { frame: 0 };
+        const currentFrame = index => `./frames/Bride_in_slow_202603291438_${index.toString().padStart(3, '0')}.jpg`;
+
+        function render() {
+            const img = images[animState.frame];
+            if (!img) return;
+            const cw = window.innerWidth, ch = window.innerHeight;
+            const ir = img.width / img.height, cr = cw / ch;
+            let dW, dH, x, y;
+            if (cr > ir) { dW = cw; dH = cw / ir; x = 0; y = (ch - dH) / 2; }
+            else { dW = ch * ir; dH = ch; x = (cw - dW) / 2; y = 0; }
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.drawImage(img, x, y, dW, dH);
+        }
+
+        function resize() {
+            const r = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * r;
+            canvas.height = window.innerHeight * r;
+            ctx.scale(r, r);
+            render();
+        }
+
+        // Image Preloading
+        let loaded = 0;
+        for (let i = 0; i < frameCount; i++) {
+            const img = new Image();
+            img.onload = () => {
+                loaded++;
+                document.getElementById("loader-progress").style.width = (loaded / frameCount * 100) + "%";
+                if (loaded === frameCount) init();
+            };
+            img.src = currentFrame(i);
+            images.push(img);
+        }
+
+        function init() {
+            gsap.to("#preloader", { opacity: 0, duration: 1, onComplete: () => {
+                document.getElementById("preloader").style.display = "none";
+            }});
+
+            resize();
+            window.addEventListener("resize", resize);
+
+            const heroTl = gsap.timeline({
+                scrollTrigger: { trigger: "#hero", start: "top top", end: "+=350%", scrub: 1, pin: true }
+            });
+
+            heroTl.to(animState, {
+                frame: frameCount - 1,
+                snap: "frame",
+                ease: "none",
+                onUpdate: render
+            });
+
+            heroTl.to("#canvas-container", { opacity: 0, scale: 1.05, duration: 0.5 }, "-=0.5");
+
+            // About Us Side Reveal
+            gsap.to(".reveal-mask", {
+                scrollTrigger: { trigger: "#about", start: "top 60%" },
+                clipPath: "polygon(0 0, 100% 0, 100% 100%, 0% 100%)",
+                x: 0, opacity: 1, duration: 1.8, stagger: 0.2, ease: "power4.out"
+            });
+        }
+    </script>
+</body>
+</html>
